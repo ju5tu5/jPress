@@ -16,8 +16,8 @@ Both give the new presentation its own history. A plain `git clone` also works, 
 
 Then:
 
-1. Open `index.html` in a browser. It's a sample deck that shows most of the features below.
-2. Change the `<title>`, `<header>` and `<footer>`.
+1. Open `index.html` in a browser. It's a sample deck that shows the features below, in the same order.
+2. Change the `<title>`, `<header>` and `<footer>`, and remove the `<style>`: it's only for the sample slides.
 3. Replace the sections in `<main>` with your own slides.
 
 ## Structure

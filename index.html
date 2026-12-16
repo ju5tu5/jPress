@@ -7,6 +7,23 @@
     <link rel="stylesheet" href="assets/styles/deck.css" />
     <link rel="stylesheet" href="assets/styles/layouts.css" />
     <link rel="stylesheet" href="assets/styles/theme.css" />
+    <style>
+      /* Only for the sample slides: the table of keys and your own layout. */
+      table {
+        align-self: start;
+      }
+
+      th {
+        padding-inline-end: 1em;
+        text-align: start;
+      }
+
+      @layer layouts {
+        .sidebar {
+          --columns: 12rem minmax(0, 1fr);
+        }
+      }
+    </style>
     <script src="assets/vendor/marked.js" defer></script>
     <script src="assets/vendor/shiki.js" defer></script>
     <script src="assets/scripts/jpress.js" defer></script>
@@ -18,39 +35,90 @@
     </header>
 
     <main tabindex="0" autofocus>
+      <!-- MARK: Introduction
+      -->
+
       <section class="cover" id="start">
         <h1>Welcome to jPress</h1>
         <p>
           A browser based slide-deck tool using
           <abbr title="HyperText Markup Language">HTML</abbr> and
           <abbr title="Cascading Stylesheets">CSS</abbr> for content and layout
-          and as little <abbr title="Javascript">JS</abbr>. It is inspired by
-          <a href="https://remarkjs.com/">remarkjs.com</a>, highlighting by
-          <a href="https://shiki.style">Shiki</a>, Markdown parsing by
-          <a href="https://marked.js.org">marked</a>. Press <kbd>Space</kbd>,
-          <kbd>Page Down</kbd> an arrow key, or just scroll to go to the next
-          slide.
+          and as little <abbr title="Javascript">JS</abbr> as possible. It is
+          inspired by <a href="https://remarkjs.com/">remarkjs.com</a>,
+          highlighting is handled by <a href="https://shiki.style">Shiki</a> and
+          Markdown parsing by <a href="https://marked.js.org">marked</a>. Press
+          <kbd>Space</kbd>, <kbd>Page Down</kbd>, an arrow key, or just scroll
+          to go to the next slide.
         </p>
       </section>
 
       <section>
-        <h2>Slides are sections</h2>
-        <p>The heading sits at the top, and everything else stacks below it.</p>
+        <h2>Slides are defined in HTML</h2>
+        <p>
+          Every slide sits inside a section within the main tag. The heading
+          sits at the top, and everything else stacks below it. There are
+          different classes you can use on the section for specific slide
+          layouts using grid.
+        </p>
         <ul>
           <li>
             The body’s <code>header</code> and <code>footer</code> stay visible
-            on every slide
+            on every slide.
           </li>
           <li>Each <code>section</code> in <code>main</code> is one slide</li>
           <li>Classes on the section set its grid</li>
-          <li>
-            The URL holds the slide number, so you can link to a slide:
-            <a href="#5">go to slide 5</a>
-          </li>
+          <li>The number of the current slide appears in the footer</li>
         </ul>
       </section>
 
-      <section class="split">
+      <section class="split" id="navigation">
+        <h2>Find your way around</h2>
+        <table>
+          <tr>
+            <th scope="row">Next</th>
+            <td>
+              <kbd>→</kbd> <kbd>↓</kbd> <kbd>Space</kbd> <kbd>Page Down</kbd>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Previous</th>
+            <td>
+              <kbd>←</kbd> <kbd>↑</kbd> <kbd>Shift Space</kbd>
+              <kbd>Page Up</kbd>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">First, last</th>
+            <td><kbd>Home</kbd> <kbd>End</kbd></td>
+          </tr>
+          <tr>
+            <th scope="row">Leave an editor</th>
+            <td><kbd>Esc</kbd></td>
+          </tr>
+        </table>
+        <div>
+          <p>
+            The URL defines state holding the slide number. You can link to
+            slides directly: <a href="#5">go to slide 5</a>.
+          </p>
+          <p>
+            Numbers shift when you move slides. Give a section an
+            <code>id</code> for a link that lasts:
+          </p>
+          <ul>
+            <li><a href="#layouts">Layouts</a></li>
+            <li><a href="#code">Code</a></li>
+            <li><a href="#markdown">Markdown</a></li>
+            <li><a href="#finish">Finishing touches</a></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- MARK: Layouts
+      -->
+
+      <section class="split" id="layouts">
         <h2><code>split</code> makes two equal columns</h2>
         <div>
           <p>Every direct child of the section fills one cell.</p>
@@ -59,9 +127,20 @@
             these two paragraphs.
           </p>
         </div>
+        <p>The heading is the exception: it always spans the full width.</p>
+      </section>
+
+      <section class="split wide-end">
+        <hgroup>
+          <h2><code>split wide-end</code> makes the second column wider</h2>
+          <p>
+            An <code>hgroup</code> keeps a subtitle like this with its heading.
+          </p>
+        </hgroup>
+        <p>One third, for a short remark.</p>
         <p>
-          Add <code>wide-start</code> or <code>wide-end</code> to give one
-          column twice the space.
+          Two thirds, for the longer story. Use <code>wide-start</code> to turn
+          it around. Both also work with the live examples further on.
         </p>
       </section>
 
@@ -70,6 +149,79 @@
         <p>On a narrow screen the columns stack, and the slide grows to fit.</p>
         <p>The breakpoint is a container query on <code>main</code>.</p>
         <p>In print, the columns always stay.</p>
+      </section>
+
+      <section class="center middle">
+        <h2><code>center middle</code></h2>
+        <p>
+          Align any layout with <code>center</code>, <code>right</code>,
+          <code>middle</code> and <code>bottom</code>.
+        </p>
+      </section>
+
+      <section class="right bottom">
+        <h2><code>right bottom</code></h2>
+        <p>The opposite corner. Left and top are standard.</p>
+      </section>
+
+      <section class="full" style="color: white">
+        <svg
+          viewBox="0 0 1600 900"
+          preserveAspectRatio="xMidYMid slice"
+          role="img"
+          aria-label="Layered green hills"
+        >
+          <rect width="1600" height="900" fill="#dfe9d8" />
+          <path d="M0 450 Q400 250 800 430 T1600 380 V900 H0Z" fill="#a9c79b" />
+          <path d="M0 600 Q500 420 900 590 T1600 540 V900 H0Z" fill="#5d8f5a" />
+          <path d="M0 740 Q400 620 900 730 T1600 690 V900 H0Z" fill="#234a30" />
+        </svg>
+        <hgroup>
+          <h2><code>full</code> fills the slide</h2>
+          <p>
+            With an SVG here, but an image, video or iframe works too. Inline
+            CSS makes the text white.
+          </p>
+        </hgroup>
+      </section>
+
+      <section class="sidebar">
+        <h2>Make your own layout</h2>
+        <p>Set <code>--columns</code> and use your class, as on this slide.</p>
+        <div>
+          <textarea name="css" readonly>
+            @layer layouts {
+              .sidebar {
+                --columns: 12rem minmax(0, 1fr);
+              }
+            }
+          </textarea>
+          <p>
+            Put it in <code>theme.css</code>. The <code>layouts</code> layer
+            makes sure it stacks on narrow screens too.
+          </p>
+        </div>
+      </section>
+
+      <!-- MARK: Code
+      -->
+
+      <section id="code">
+        <h2>Code goes in a <code>textarea</code></h2>
+        <textarea name="html" readonly>
+          <section class="demo">
+            <h2>Title</h2>
+            <textarea name="html"> … &lt;/textarea>
+            <textarea name="css"> … &lt;/textarea>
+            <iframe title="What the result shows"></iframe>
+          </section>
+        </textarea>
+        <p>
+          Name it <code>html</code>, <code>css</code>, <code>svg</code> or
+          <code>js</code>. Markup needs no escaping, except for a closing
+          textarea tag and entities. This one is <code>readonly</code>, so you
+          can’t edit it.
+        </p>
       </section>
 
       <section class="demo">
@@ -101,20 +253,6 @@
         <iframe title="A round yellow button"></iframe>
       </section>
 
-      <section class="demo wide-start">
-        <h2>SVG works the same way</h2>
-        <textarea name="svg">
-          <svg viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="40"
-              fill="none" stroke="seagreen" stroke-width="4" />
-            <path d="M50 80 V45 M50 60 Q30 55 30 35 Q50 38 50 60
-              M50 50 Q70 45 70 25 Q50 28 50 50"
-              fill="yellowgreen" stroke="seagreen" stroke-width="3" />
-          </svg>
-        </textarea>
-        <iframe title="A seedling in a circle"></iframe>
-      </section>
-
       <section class="demo stacked">
         <h2><code>demo stacked</code> puts the result below</h2>
         <textarea name="html">
@@ -138,6 +276,34 @@
           }
         </textarea>
         <iframe title="Three boxes in a row"></iframe>
+      </section>
+
+      <section class="demo wide-start">
+        <h2>SVG works the same way, here with <code>wide-start</code></h2>
+        <textarea name="svg">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="40"
+              fill="none" stroke="seagreen" stroke-width="4" />
+            <path d="M50 80 V45 M50 60 Q30 55 30 35 Q50 38 50 60
+              M50 50 Q70 45 70 25 Q50 28 50 50"
+              fill="yellowgreen" stroke="seagreen" stroke-width="3" />
+          </svg>
+        </textarea>
+        <iframe title="A seedling in a circle"></iframe>
+      </section>
+
+      <section class="demo">
+        <h2><code>hidden</code> code still counts</h2>
+        <textarea name="css">
+          p {
+            rotate: 5deg;
+            font: 2rem system-ui;
+          }
+        </textarea>
+        <textarea name="html" hidden>
+          <p>My HTML is hidden.</p>
+        </textarea>
+        <iframe title="A tilted sentence"></iframe>
       </section>
 
       <section class="split">
@@ -164,9 +330,58 @@
         </figure>
       </section>
 
+      <section class="demo">
+        <h2>JavaScript runs when you stop typing</h2>
+        <textarea name="html">
+          <button>0</button>
+        </textarea>
+        <textarea name="js">
+          const button = document.querySelector('button')
+
+          button.addEventListener('click', () => {
+            button.textContent++
+          })
+        </textarea>
+        <iframe title="A button that counts clicks"></iframe>
+      </section>
+
+      <section class="demo">
+        <hgroup>
+          <h2><code>sandbox</code> sets what an example may do</h2>
+          <p>
+            Scripts can’t reach the deck, and pop-ups are blocked. This example
+            allows them with <code>allow-scripts allow-modals</code>.
+          </p>
+        </hgroup>
+        <textarea name="html">
+          <button onclick="alert('Hello')">
+            Say hello
+          </button>
+        </textarea>
+        <iframe
+          title="A button that opens a pop-up"
+          sandbox="allow-scripts allow-modals"
+        ></iframe>
+      </section>
+
+      <!-- MARK: Markdown
+      -->
+
+      <section id="markdown">
+        <script type="text/markdown">
+          ## Or write in _Markdown_
+
+          This slide is a `script` with the type `text/markdown` inside a section.
+
+          - Handy for slides that are **mostly text**
+          - Layout classes work as usual
+          - You can mix in <abbr title="HyperText Markup Language">HTML</abbr>
+        </script>
+      </section>
+
       <section class="demo wide-end">
         <script type="text/markdown">
-          ## A slide in _Markdown_
+          ## Fenced code in markdown becomes a live example too
 
           ```css
           p {
@@ -176,62 +391,74 @@
           ```
 
           ```html
-          <p>Fences are live too.</p>
+          <p>Edit me too.</p>
           ```
 
           <iframe title="Large purple text"></iframe>
         </script>
       </section>
 
-      <section>
-        <h2>The markup for a live example</h2>
-        <textarea name="html" readonly>
-          <section class="demo">
-            <h2>Title</h2>
-            <textarea name="html"> … &lt;/textarea>
-            <textarea name="css"> … &lt;/textarea>
-            <iframe title="What the result shows"></iframe>
-          </section>
+      <!-- MARK: Finishing touches
+      -->
+
+      <section class="split" id="finish">
+        <h2>Style it in <code>theme.css</code></h2>
+        <textarea name="css" readonly>
+          :root {
+            --ink: darkslategray;
+            --paper: ivory;
+            --slide-gap: 2rem;
+            --code-size: 0.8em;
+          }
+
+          body {
+            font-family: Georgia, serif;
+          }
         </textarea>
+        <div>
+          <p>
+            Your rules always win, because the other stylesheets use cascade
+            layers.
+          </p>
+          <p>
+            Colours follow the light or dark mode of your device. The browser
+            window around results is styled here too.
+          </p>
+        </div>
+      </section>
+
+      <section class="thirds">
+        <h2>Present it, or share it</h2>
+        <div>
+          <h3>Offline</h3>
+          <p>
+            Everything is in the folder. Open <code>index.html</code> and you
+            can start.
+          </p>
+        </div>
+        <div>
+          <h3>Online</h3>
+          <p>
+            Put the folder on a web server and send a link to any slide, such as
+            <a href="#code">#code</a>.
+          </p>
+        </div>
+        <div>
+          <h3>On paper</h3>
+          <p>
+            Print the deck and choose <em>Save as PDF</em>. Every slide becomes
+            one page.
+          </p>
+        </div>
+      </section>
+
+      <section class="cover center">
+        <h1>Your turn</h1>
         <p>
-          Markup needs no escaping inside a <code>textarea</code>, except for a
-          closing textarea tag and entities.
+          Replace these slides with your own. The
+          <a href="https://github.com/ju5tu5/jPress#readme">README</a> explains
+          everything in detail, or go <a href="#start">back to the start</a>.
         </p>
-      </section>
-
-      <section class="full" style="color: white">
-        <svg
-          viewBox="0 0 1600 900"
-          preserveAspectRatio="xMidYMid slice"
-          role="img"
-          aria-label="Layered green hills"
-        >
-          <rect width="1600" height="900" fill="#dfe9d8" />
-          <path d="M0 450 Q400 250 800 430 T1600 380 V900 H0Z" fill="#a9c79b" />
-          <path d="M0 600 Q500 420 900 590 T1600 540 V900 H0Z" fill="#5d8f5a" />
-          <path d="M0 740 Q400 620 900 730 T1600 690 V900 H0Z" fill="#234a30" />
-        </svg>
-        <h2><code>full</code> fills the slide</h2>
-      </section>
-
-      <section class="center middle">
-        <h2><code>center middle</code></h2>
-        <p>
-          Align any layout with <code>center</code>, <code>right</code>,
-          <code>middle</code> and <code>bottom</code>.
-        </p>
-      </section>
-
-      <section class="demo stacked">
-        <h2>A counter</h2>
-        <textarea name="html">
-          <button>0</button>
-        </textarea>
-        <textarea name="js">
-          const button = document.querySelector('button')
-          button.addEventListener('click', () => button.textContent++)
-        </textarea>
-        <iframe title="A button that counts clicks"></iframe>
       </section>
     </main>
 
