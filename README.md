@@ -319,4 +319,4 @@ Print the deck from the browser and choose **Save as PDF**. Every slide becomes 
 
 ## Licence
 
-[GPL-3.0](LICENSE). The libraries in `assets/vendor` are MIT-licensed; see `LICENSES.txt` there.
+[GPL-3.0](LICENSE). The libraries in `assets/vendor` have their own, permissive licences (mostly MIT). Keep [`LICENSES.txt`](assets/vendor/LICENSES.txt) with them when you share a presentation.
