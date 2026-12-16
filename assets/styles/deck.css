@@ -1,0 +1,328 @@
+/* Deck mechanics: page frame, scroll-snapped slides, code editors, print.
+   Everything lives in cascade layers, so any unlayered rule in theme.css wins
+   without specificity battles. */
+
+@layer deck, layouts, adapt;
+
+@layer deck {
+  /* MARK: Settings
+   */
+
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bar-size: 3rem;
+    --number-size: 4.5rem;
+    --slide-padding: clamp(1rem, 5cqmin, 5rem);
+    --slide-gap: clamp(0.75rem, 3cqmin, 3rem);
+    --slide-font-size: clamp(1.125rem, 3.5cqmin, 6rem);
+    --code-font: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+    --code-size: 0.75em;
+  }
+
+  /* MARK: Frame
+     Header and footer stay put, main scrolls between them.
+   */
+
+  body {
+    margin: 0;
+    block-size: 100vh;
+    block-size: 100dvh;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+
+    > header,
+    > footer {
+      min-block-size: var(--bar-size);
+      padding-inline: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0 1rem;
+
+      > * {
+        margin: 0;
+      }
+    }
+
+    > header {
+      grid-row: 1;
+    }
+
+    > main {
+      grid-row: 2;
+    }
+
+    > footer {
+      grid-row: 3;
+    }
+  }
+
+  /* MARK: Slides
+   */
+
+  main {
+    /* Slides size themselves with cq units: 100cqb is one slide high. */
+    container: slides / size;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: block mandatory;
+    scrollbar-width: none;
+    counter-reset: slide;
+
+    /* Always focused on load; the whole viewport is its focus indicator. */
+    &:focus-visible {
+      outline: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      scroll-behavior: smooth;
+    }
+
+    > section {
+      position: relative;
+      min-block-size: 100%;
+      padding: var(--slide-padding);
+      padding-block-end: max(var(--slide-padding), 2.5rem);
+      font-size: var(--slide-font-size);
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      counter-increment: slide;
+
+      &::after {
+        content: counter(slide);
+        position: absolute;
+        inset: auto 1rem 0.5rem auto;
+        font-size: 1rem;
+        font-variant-numeric: tabular-nums;
+        opacity: 0.7;
+      }
+
+      /* "3 / 12" where CSS can count siblings, "3" elsewhere. */
+      @supports (order: sibling-count()) {
+        counter-set: total sibling-count();
+
+        &::after {
+          content: counter(slide) ' / ' counter(total);
+        }
+      }
+    }
+  }
+
+  /* MARK: Slide number
+     jpress.js puts the number of the current slide in the footer, on the same
+     line as the rest. Without JS or a footer, each slide shows its own.
+   */
+
+  body > footer {
+    position: relative;
+    padding-inline-end: calc(1rem + var(--number-size));
+
+    &::after {
+      content: attr(data-slide);
+      position: absolute;
+      inset-inline-end: 1rem;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  @media screen {
+    body:has(> footer[data-slide]) > main > section::after {
+      display: none;
+    }
+  }
+
+  /* MARK: Text and media
+   */
+
+  :is(h1, h2, h3, p, li) {
+    text-wrap: pretty;
+  }
+
+  :is(img, svg, video) {
+    max-inline-size: 100%;
+  }
+
+  :is(img, video) {
+    block-size: auto;
+  }
+
+  /* MARK: Code
+     Without JS a <textarea> is a plain, readable code block. jpress.js wraps it
+     in .editor and lays Shiki's <pre> underneath. Both share one grid cell, the
+     <pre> sizes that cell and .editor scrolls, so they cannot drift apart.
+   */
+
+  main :is(textarea, .shiki) {
+    margin: 0;
+    padding: 1em;
+    border: 0;
+    font: var(--code-size) / 1.5 var(--code-font);
+    letter-spacing: normal;
+    tab-size: 2;
+    white-space: pre;
+  }
+
+  main textarea {
+    field-sizing: content;
+    min-inline-size: 0;
+    inline-size: 100%;
+    resize: none;
+    color: var(--code-color);
+    background: var(--code-background);
+  }
+
+  .editor {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr);
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow: auto;
+    background: var(--code-background);
+
+    &:focus-within {
+      outline: 2px solid;
+      outline-offset: 2px;
+    }
+
+    /* <textarea hidden> feeds an example without showing its code. */
+    &:has(> [hidden]) {
+      display: none;
+    }
+
+    > * {
+      grid-area: 1 / 1;
+    }
+
+    > textarea {
+      block-size: 100%;
+      overflow: hidden;
+      outline: none;
+    }
+
+    /* Only hide the textarea's own text once there is something behind it. */
+    &:has(.shiki) > textarea {
+      z-index: 1;
+      color: transparent;
+      caret-color: var(--code-color);
+      background: none;
+    }
+
+    /* Gives an empty last line its height, as a textarea does. */
+    .shiki code::after {
+      content: ' ';
+    }
+
+    code {
+      font: inherit;
+    }
+
+    /* Language label, pinned to the corner while the code scrolls. */
+    &::after {
+      content: attr(data-lang);
+      grid-area: 1 / 1;
+      place-self: start end;
+      position: sticky;
+      inset: 0.5rem 0.5rem auto auto;
+      z-index: 2;
+      padding-inline: 0.25rem;
+      pointer-events: none;
+      font: 0.75rem / 1.5 var(--code-font);
+      color: var(--code-label);
+      background: var(--code-background);
+    }
+
+    @media (forced-colors: active) {
+      .shiki {
+        visibility: hidden;
+      }
+    }
+  }
+
+  /* MARK: Results
+   */
+
+  main iframe {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 6em;
+    border: 0;
+    /* Examples render on a plain light page, whatever the deck's theme. */
+    color-scheme: light;
+    background: white;
+    /* Keep examples legible from the back row, scaling with the slide where
+       CSS can divide lengths. */
+    zoom: 1.5;
+
+    @supports (zoom: calc(1px / 1px)) {
+      zoom: max(1, 100cqmin / 420px);
+    }
+  }
+}
+
+/* MARK: Print
+   Also for saving as PDF: one slide per page, bars repeated.
+ */
+
+@page {
+  size: 1280px 720px;
+  margin: 0;
+}
+
+@layer adapt {
+  @media print {
+    body {
+      display: block;
+      block-size: auto;
+      print-color-adjust: exact;
+
+      > :is(header, footer) {
+        position: fixed;
+        inset-inline: 0;
+        z-index: 1;
+      }
+
+      > header {
+        inset-block-start: 0;
+      }
+
+      > footer {
+        inset-block-end: 0;
+
+        &::after {
+          display: none;
+        }
+      }
+    }
+
+    main {
+      container-type: normal;
+      overflow: visible;
+
+      > section {
+        block-size: 100vh;
+        /* Keeps slide content clear of the fixed bars. */
+        border-block: var(--bar-size) solid transparent;
+        /* Size containment makes a slide unbreakable, long code included. */
+        contain: size;
+
+        /* In print every page needs its own number, in the bar below. */
+        &::after {
+          inset-block-end: calc(-1 * var(--bar-size));
+          block-size: var(--bar-size);
+          align-content: center;
+          opacity: 1;
+        }
+
+        &:not(:last-child) {
+          break-after: page;
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>jPress</title>
+    <link rel="stylesheet" href="assets/styles/deck.css" />
+    <link rel="stylesheet" href="assets/styles/layouts.css" />
+    <link rel="stylesheet" href="assets/styles/theme.css" />
+    <script src="assets/vendor/marked.js" defer></script>
+    <script src="assets/vendor/shiki.js" defer></script>
+    <script src="assets/scripts/jpress.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <p>jPress</p>
+      <!-- <p>Slides in HTML and CSS</p> -->
+    </header>
+
+    <main tabindex="0" autofocus>
+      <section class="cover" id="start">
+        <h1>Slides are sections</h1>
+        <p>
+          Press <kbd>Space</kbd>, <kbd>Page Down</kbd> or an arrow key, or just
+          scroll.
+        </p>
+      </section>
+
+      <section>
+        <h2>A slide without a class</h2>
+        <p>The heading sits at the top, and everything else stacks below it.</p>
+        <ul>
+          <li>
+            The body’s <code>header</code> and <code>footer</code> stay visible
+            on every slide
+          </li>
+          <li>Each <code>section</code> in <code>main</code> is one slide</li>
+          <li>Classes on the section set its grid</li>
+          <li>
+            The URL holds the slide number, so you can link to a slide:
+            <a href="#5">go to slide 5</a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="split">
+        <h2><code>split</code> makes two equal columns</h2>
+        <div>
+          <p>Every direct child of the section fills one cell.</p>
+          <p>
+            Wrap elements in a <code>div</code> to keep them together, like
+            these two paragraphs.
+          </p>
+        </div>
+        <p>
+          Add <code>wide-start</code> or <code>wide-end</code> to give one
+          column twice the space.
+        </p>
+      </section>
+
+      <section class="thirds">
+        <h2><code>thirds</code> makes three</h2>
+        <p>On a narrow screen the columns stack, and the slide grows to fit.</p>
+        <p>The breakpoint is a container query on <code>main</code>.</p>
+        <p>In print, the columns always stay.</p>
+      </section>
+
+      <section class="demo">
+        <h2><code>demo</code> puts code beside its result</h2>
+        <textarea name="html">
+          <button>Hover me</button>
+        </textarea>
+        <textarea name="css">
+          body {
+            display: grid;
+            place-content: center;
+            min-height: 100vh;
+            margin: 0;
+          }
+
+          button {
+            font: inherit;
+            padding: .5em 1em;
+            border: 2px solid;
+            border-radius: 2em;
+            background: gold;
+            transition: scale .2s;
+
+            &:hover {
+              scale: 1.2;
+            }
+          }
+        </textarea>
+        <iframe title="A round yellow button"></iframe>
+      </section>
+
+      <section class="demo wide-start">
+        <h2>SVG works the same way</h2>
+        <textarea name="svg">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="40"
+              fill="none" stroke="seagreen" stroke-width="4" />
+            <path d="M50 80 V45 M50 60 Q30 55 30 35 Q50 38 50 60
+              M50 50 Q70 45 70 25 Q50 28 50 50"
+              fill="yellowgreen" stroke="seagreen" stroke-width="3" />
+          </svg>
+        </textarea>
+        <iframe title="A seedling in a circle"></iframe>
+      </section>
+
+      <section class="demo stacked">
+        <h2><code>demo stacked</code> puts the result below</h2>
+        <textarea name="html">
+          <ul>
+            <li>One</li>
+            <li>Two</li>
+            <li>Three</li>
+          </ul>
+        </textarea>
+        <textarea name="css">
+          ul {
+            display: flex;
+            gap: 1rem;
+            padding: 0;
+            list-style: none;
+          }
+          li {
+            flex: 1;
+            padding: 1rem;
+            background: lightblue;
+          }
+        </textarea>
+        <iframe title="Three boxes in a row"></iframe>
+      </section>
+
+      <section class="split">
+        <h2>Compare two examples with a <code>figure</code> each</h2>
+        <figure>
+          <figcaption>Wraps greedily</figcaption>
+          <textarea name="css">
+            h1 { text-wrap: wrap }
+          </textarea>
+          <textarea name="html" hidden>
+            <h1>A heading that is just too long to fit</h1>
+          </textarea>
+          <iframe title="Heading with a short last line"></iframe>
+        </figure>
+        <figure>
+          <figcaption>Balances its lines</figcaption>
+          <textarea name="css">
+            h1 { text-wrap: balance }
+          </textarea>
+          <textarea name="html" hidden>
+            <h1>A heading that is just too long to fit</h1>
+          </textarea>
+          <iframe title="Heading with lines of similar length"></iframe>
+        </figure>
+      </section>
+
+      <section class="demo wide-end">
+        <script type="text/markdown">
+          ## A slide in _Markdown_
+
+          ```css
+          p {
+            font: 3rem/1 serif;
+            color: rebeccapurple;
+          }
+          ```
+
+          ```html
+          <p>Fences are live too.</p>
+          ```
+
+          <iframe title="Large purple text"></iframe>
+        </script>
+      </section>
+
+      <section>
+        <h2>The markup for a live example</h2>
+        <textarea name="html" readonly>
+          <section class="demo">
+            <h2>Title</h2>
+            <textarea name="html"> … &lt;/textarea>
+            <textarea name="css"> … &lt;/textarea>
+            <iframe title="What the result shows"></iframe>
+          </section>
+        </textarea>
+        <p>
+          Markup needs no escaping inside a <code>textarea</code>, except for a
+          closing textarea tag and entities.
+        </p>
+      </section>
+
+      <section class="full" style="color: white">
+        <svg
+          viewBox="0 0 1600 900"
+          preserveAspectRatio="xMidYMid slice"
+          role="img"
+          aria-label="Layered green hills"
+        >
+          <rect width="1600" height="900" fill="#dfe9d8" />
+          <path d="M0 450 Q400 250 800 430 T1600 380 V900 H0Z" fill="#a9c79b" />
+          <path d="M0 600 Q500 420 900 590 T1600 540 V900 H0Z" fill="#5d8f5a" />
+          <path d="M0 740 Q400 620 900 730 T1600 690 V900 H0Z" fill="#234a30" />
+        </svg>
+        <h2><code>full</code> fills the slide</h2>
+      </section>
+
+      <section class="center middle">
+        <h2><code>center middle</code></h2>
+        <p>
+          Align any layout with <code>center</code>, <code>right</code>,
+          <code>middle</code> and <code>bottom</code>.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <!-- <p>J.P. Sturkenboom</p> -->
+      <p><time datetime="2026-12-15">15 December 2026</time></p>
+    </footer>
+  </body>
+</html>

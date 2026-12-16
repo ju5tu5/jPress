@@ -1,0 +1,71 @@
+/* Your template goes here. These rules are unlayered, so they override
+   deck.css and layouts.css regardless of specificity. */
+
+/* MARK: Colours
+ */
+
+:root {
+  color-scheme: light dark;
+
+  --ink: light-dark(#1b1f1d, #e9ece8);
+  --paper: light-dark(#fff, #151816);
+  --quiet: light-dark(#5b645f, #a3ada7);
+  --line: light-dark(#d5dad7, #353c38);
+
+  /* Code blocks, matching the Monokai theme that Shiki colours the code with. */
+  --code-color: #f8f8f2;
+  --code-background: #272822;
+  --code-label: #88846f;
+}
+
+/* MARK: Page
+ */
+
+body {
+  font-family: system-ui, sans-serif;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--paper);
+
+  > :is(header, footer) {
+    color: var(--quiet);
+  }
+
+  /* In print, slide numbers sit in the footer bar but belong to the slide. */
+  @media print {
+    > main > section::after {
+      color: var(--quiet);
+    }
+  }
+}
+
+/* MARK: Text
+ */
+
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+}
+
+a {
+  color: inherit;
+}
+
+/* MARK: Browser window
+   Results look like a small browser window. An iframe has no ::before, so the
+   title bar is its top border: transparent, with the backgrounds showing.
+ */
+main iframe:not(.full > iframe) {
+  --bar: 20px;
+  --controls: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='11' cy='10' r='4' fill='red'/%3E%3Ccircle cx='23' cy='10' r='4' fill='orange'/%3E%3Ccircle cx='35' cy='10' r='4' fill='green'/%3E%3Crect x='25%25' y='4' width='50%25' height='12' rx='4' fill='white'/%3E%3C/svg%3E");
+
+  border-block-start: var(--bar) solid transparent;
+  border-radius: 6px;
+  outline: 1px solid var(--line);
+  background:
+    var(--controls) 0 0 / 100% var(--bar) no-repeat border-box,
+    linear-gradient(whitesmoke, silver) 0 0 / 100% var(--bar) no-repeat
+      border-box,
+    white;
+}
