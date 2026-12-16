@@ -83,12 +83,18 @@
       grid-template-rows: min-content;
     }
 
-    &:has(> :is(textarea, .editor) ~ :is(textarea, .editor)) {
+    /* Hidden editors take no room, so they don't count. */
+    &:has(
+      > :is(textarea, .editor):not([hidden])
+        ~ :is(textarea, .editor):not([hidden])
+    ) {
       --editors: 2;
     }
 
     &:has(
-      > :is(textarea, .editor) ~ :is(textarea, .editor) ~ :is(textarea, .editor)
+      > :is(textarea, .editor):not([hidden])
+        ~ :is(textarea, .editor):not([hidden])
+        ~ :is(textarea, .editor):not([hidden])
     ) {
       --editors: 3;
     }

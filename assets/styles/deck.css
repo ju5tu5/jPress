@@ -191,7 +191,7 @@
     }
 
     /* <textarea hidden> feeds an example without showing its code. */
-    &:has(> [hidden]) {
+    &[hidden] {
       display: none;
     }
 

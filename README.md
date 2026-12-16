@@ -153,7 +153,7 @@ Set `--columns` to any `grid-template-columns` value. In the `layouts` layer, yo
 
 ## Code examples
 
-Put code in a `<textarea>` named `html`, `css` or `svg`. It's highlighted and editable; add `readonly` to prevent editing. Indentation from the surrounding HTML is removed.
+Put code in a `<textarea>` named `html`, `css`, `svg` or `js`. It's highlighted and editable; add `readonly` to prevent editing. Indentation from the surrounding HTML is removed.
 
 ```html
 <section>
@@ -230,28 +230,70 @@ Give each example its own `<figure>`.
 </section>
 ```
 
-### JavaScript in an example
+### JavaScript
 
-Scripts are blocked unless you allow them on the iframe.
+Add a `<textarea>` named `js`. Its code runs after the HTML, so it can find the elements in it.
 
 ```html
 <section class="demo">
-  <h2>With a script</h2>
+  <h2>A counter</h2>
   <textarea name="html">
-    <output></output>
-    <script>
-      document.querySelector('output').value = 6 * 7;
-    </script>
+    <button>0</button>
   </textarea>
-  <iframe title="The number 42" sandbox="allow-scripts"></iframe>
+  <textarea name="js">
+    const button = document.querySelector('button')
+
+    button.addEventListener('click', () => {
+      button.textContent++
+    })
+  </textarea>
+  <iframe title="A button that counts clicks"></iframe>
 </section>
 ```
 
-An example with scripts can't load local images when you open the deck straight from disk.
+When you edit the code, the example runs again once you stop typing for a second and a half. Be careful with loops: an endless one can freeze the whole deck. Errors and `console.log` show up in the browser's developer tools, not on the slide.
+
+### What an example may do: `sandbox`
+
+The [`sandbox`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe#sandbox) attribute limits what the page inside an `<iframe>` can do. jPress sets it for you:
+
+| Example           | `sandbox`           | Scripts | Local images and fonts      |
+| ----------------- | ------------------- | ------- | --------------------------- |
+| Without `js` code | `allow-same-origin` | Blocked | Load                        |
+| With `js` code    | `allow-scripts`     | Run     | Not when opened from disk\* |
+
+\* From a web server, images load but fonts usually don't.
+
+An example with scripts is cut off from the deck. It can't read or change your slides, and `localStorage` and cookies don't work in it.
+
+To allow something else, write the attribute yourself. It replaces the one from jPress, so list everything the example needs:
+
+```html
+<section class="demo">
+  <h2>With a pop-up</h2>
+  <textarea name="html">
+    <button onclick="alert('Hello')">Say hello</button>
+  </textarea>
+  <iframe
+    title="A button that opens a pop-up"
+    sandbox="allow-scripts allow-modals"
+  ></iframe>
+</section>
+```
+
+| Value               | Allows                                                     |
+| ------------------- | ---------------------------------------------------------- |
+| `allow-scripts`     | JavaScript, also in a `<script>` or `onclick` in the HTML  |
+| `allow-modals`      | `alert()`, `confirm()`, `prompt()` and modal print dialogs |
+| `allow-forms`       | Submitting forms                                           |
+| `allow-popups`      | Links that open in a new tab                               |
+| `allow-same-origin` | Local images and fonts, `localStorage` and cookies         |
+
+Don't combine `allow-scripts` with `allow-same-origin`. Together they let the code in an example reach the deck and switch off its own sandbox.
 
 ## Markdown
 
-Write a slide's content in Markdown inside a `<script type="text/markdown">`. Layout classes work as usual, fenced `html`, `css` and `svg` become editors, and you can mix in HTML.
+Write a slide's content in Markdown inside a `<script type="text/markdown">`. Layout classes work as usual, fenced `html`, `css`, `svg` and `js` become editors, and you can mix in HTML.
 
 ````html
 <section class="demo">

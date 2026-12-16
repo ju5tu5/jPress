@@ -214,10 +214,21 @@
           <code>middle</code> and <code>bottom</code>.
         </p>
       </section>
+
+      <section class="demo stacked">
+        <h2>A counter</h2>
+        <textarea name="html">
+          <button>0</button>
+        </textarea>
+        <textarea name="js">
+          const button = document.querySelector('button')
+          button.addEventListener('click', () => button.textContent++)
+        </textarea>
+        <iframe title="A button that counts clicks"></iframe>
+      </section>
     </main>
 
     <footer>
-      <!-- <p>J.P. Sturkenboom</p> -->
       <p><time datetime="2026-12-15">15 December 2026</time></p>
     </footer>
   </body>
