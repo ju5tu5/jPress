@@ -1,0 +1,318 @@
+/* System 7: an alternative to theme.css. Link one of the two, not both.
+
+   One-bit windows on a dithered desktop, in a light and a dark variant that
+   follow the device. To choose one yourself, set it on the root element:
+   <html lang="en" style="color-scheme: dark">
+
+   Sizes are in --pixel: one pixel of the original 72 dpi screen. */
+
+/* MARK: Settings
+   Registered, so a value is computed where it is set and inherited as a result.
+   That keeps frames in the deck's colours, although the color-scheme of a result
+   is always light, and makes --zoom a plain number.
+ */
+
+@property --ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: black;
+}
+
+@property --paper {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: white;
+}
+
+@property --dither {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: black;
+}
+
+@property --screen-pixel {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 2px;
+}
+
+@property --zoom {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1.5;
+}
+
+:root {
+  color-scheme: light dark;
+
+  --ink: light-dark(black, white);
+  --paper: light-dark(white, black);
+  /* Grey in the dark, where half white would be as bright as by day. */
+  --dither: light-dark(black, dimgray);
+
+  /* Whole pixels only: a dither pattern blurs at any other size. */
+  --screen-pixel: max(1px, round(100vmin / 480, 1px));
+
+  --code-font:
+    Monaco, ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  --code-size: 0.7em;
+  --code-color: var(--ink);
+  --code-background: var(--paper);
+  --code-label: var(--ink);
+}
+
+* {
+  --pixel: var(--screen-pixel);
+  --shadow: calc(5 * var(--pixel));
+  --checkers: 0 0 / calc(2 * var(--pixel)) calc(2 * var(--pixel)) border-box;
+}
+
+/* MARK: Desktop
+   The header is the menu bar.
+ */
+
+body {
+  font-family: Geneva, Verdana, 'DejaVu Sans', sans-serif;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--paper);
+
+  > :is(header, footer) {
+    font-family: Chicago, ChicagoFLC, Charcoal, Geneva, Verdana, sans-serif;
+    background: var(--paper);
+  }
+
+  @media screen {
+    background:
+      conic-gradient(
+          var(--dither) 25%,
+          #0000 0 50%,
+          var(--dither) 0 75%,
+          #0000 0
+        )
+        var(--checkers),
+      var(--paper);
+
+    > header {
+      border-block-end: var(--pixel) solid;
+    }
+
+    > footer {
+      border-block-start: var(--pixel) solid;
+    }
+
+    /* Margin above and below, because a slide is as high as main. Padding at the
+       sides, so you can scroll there too. */
+    > main {
+      margin-block: calc(6 * var(--pixel));
+      padding-inline: calc(8 * var(--pixel));
+    }
+  }
+}
+
+/* MARK: Text
+ */
+
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+}
+
+a {
+  color: inherit;
+}
+
+kbd {
+  padding-inline: 0.4em;
+  border: var(--pixel) solid;
+  border-radius: calc(3 * var(--pixel));
+  font: 0.8em var(--code-font);
+}
+
+/* MARK: Windows
+   A textarea or iframe has no ::before, so the frame and its shadow are
+   backgrounds that show through a transparent border. The mask cuts out the two
+   corners that the shadow leaves open.
+ */
+
+main {
+  :is(.editor, iframe:not(.full > iframe)),
+  > section,
+  > section > textarea,
+  figure > textarea {
+    --inline: calc(100% - var(--shadow));
+    --block: calc(100% - var(--shadow));
+    --inside: calc(var(--inline) - 2 * var(--pixel));
+    --fill:
+      linear-gradient(var(--paper) 0 0) var(--pixel) var(--pixel) /
+        var(--inside) calc(var(--block) - 2 * var(--pixel)) no-repeat border-box,
+      linear-gradient(var(--ink) 0 0) 0 0 / var(--inline) var(--block) no-repeat
+        border-box;
+    --mask:
+      linear-gradient(black 0 0) 0 0 / var(--inline) var(--block) no-repeat
+        border-box,
+      linear-gradient(black 0 0) 100% 100% / var(--inline) var(--block)
+        no-repeat border-box;
+  }
+
+  :is(.editor, iframe:not(.full > iframe)),
+  > section > textarea,
+  figure > textarea {
+    border: solid transparent;
+    border-width: var(--pixel) calc(var(--pixel) + var(--shadow))
+      calc(var(--pixel) + var(--shadow)) var(--pixel);
+    background:
+      var(--fill),
+      conic-gradient(
+          var(--dither) 25%,
+          #0000 0 50%,
+          var(--dither) 0 75%,
+          #0000 0
+        )
+        var(--checkers);
+    mask: var(--mask);
+  }
+
+  /* The slide itself is a window too, except on paper. Its shadow falls on the
+     dithered desktop, so that takes three pixels out of four. */
+  @media screen {
+    > section {
+      border: solid transparent;
+      border-width: var(--pixel) calc(var(--pixel) + var(--shadow))
+        calc(var(--pixel) + var(--shadow)) var(--pixel);
+      background:
+        var(--fill),
+        conic-gradient(var(--paper) 25%, var(--dither) 0) var(--checkers);
+      mask: var(--mask);
+    }
+
+    /* Title slides get the double frame of a dialog. */
+    > .cover {
+      box-shadow:
+        inset 0 0 0 calc(2 * var(--pixel)) var(--paper),
+        inset 0 0 0 calc(4 * var(--pixel)) var(--ink);
+    }
+  }
+}
+
+/* MARK: Results
+   A document window: title bar, six stripes, close box. The example itself is
+   on white, in the dark as well.
+ */
+
+main > section {
+  /* The same enlargement as in deck.css, as a number to divide by. */
+  --zoom: max(1, 100cqmin / 420px);
+
+  @container slides (inline-size < 45rem) {
+    --zoom: 1;
+  }
+}
+
+main iframe:not(.full > iframe) {
+  /* Undoes the zoom, so the frame has the same pixels as everything else. */
+  --pixel: calc(var(--screen-pixel) / var(--zoom));
+  --centre: calc(50% - var(--shadow) / 2);
+  --title: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 9' shape-rendering='crispEdges'%3E%3Cpath fill='white' d='M32 0h2v9h-2zM48 0h2v9h-2zM17 0h2v8h-2zM27 0h2v8h-2zM4 2h2v7h-2zM8 2h2v7h-2zM22 2h2v7h-2zM0 2h2v6h-2zM12 3h2v6h-2zM36 3h2v5h-2zM44 3h2v5h-2zM40 3h2v3h-2zM37 2h4v1h-4zM37 8h4v1h-4zM1 8h3v1h-3zM10 2h3v1h-3zM45 2h3v1h-3zM45 8h3v1h-3zM18 8h2v1h-2zM22 0h2v1h-2zM28 8h2v1h-2zM38 5h2v1h-2zM16 2h1v1h-1zM19 2h1v1h-1zM26 2h1v1h-1zM29 2h1v1h-1zM41 7h1v1h-1z'/%3E%3C/svg%3E");
+
+  zoom: var(--zoom);
+  border-block-start-width: calc(19 * var(--pixel));
+  background:
+    /* Title, inverting what is below it */
+    var(--title) var(--centre) calc(5 * var(--pixel)) / calc(50 * var(--pixel))
+      calc(9 * var(--pixel)) no-repeat border-box,
+    linear-gradient(var(--paper) 0 0) var(--centre) var(--pixel) /
+      calc(64 * var(--pixel)) calc(17 * var(--pixel)) no-repeat border-box,
+    /* Close box: inside, outline, and the space around it */
+    linear-gradient(var(--paper) 0 0) calc(10 * var(--pixel))
+      calc(5 * var(--pixel)) / calc(9 * var(--pixel)) calc(9 * var(--pixel))
+      no-repeat border-box,
+    linear-gradient(var(--ink) 0 0) calc(9 * var(--pixel))
+      calc(4 * var(--pixel)) / calc(11 * var(--pixel)) calc(11 * var(--pixel))
+      no-repeat border-box,
+    linear-gradient(var(--paper) 0 0) calc(8 * var(--pixel))
+      calc(4 * var(--pixel)) / calc(13 * var(--pixel)) calc(11 * var(--pixel))
+      no-repeat border-box,
+    /* Stripes */
+    repeating-linear-gradient(
+        var(--ink) 0 var(--pixel),
+        #0000 0 calc(2 * var(--pixel))
+      )
+      calc(2 * var(--pixel)) calc(4 * var(--pixel)) /
+      calc(var(--inside) - 2 * var(--pixel)) calc(11 * var(--pixel)) no-repeat
+      border-box,
+    /* Title bar, line, example */
+    linear-gradient(
+        var(--paper) calc(17 * var(--pixel)),
+        var(--ink) 0 calc(18 * var(--pixel)),
+        white 0
+      )
+      var(--pixel) var(--pixel) / var(--inside)
+      calc(var(--block) - 2 * var(--pixel)) no-repeat border-box,
+    var(--fill),
+    conic-gradient(var(--dither) 25%, #0000 0 50%, var(--dither) 0 75%, #0000 0)
+      var(--checkers);
+  background-blend-mode:
+    difference, normal, normal, normal, normal, normal, normal, normal, normal,
+    normal;
+}
+
+/* MARK: Code
+   Shiki writes Monokai's colours in style attributes, hence !important. They
+   are made for a dark background, so each gets a shade for either variant.
+ */
+
+.editor {
+  scrollbar-color: var(--ink) var(--paper);
+
+  /* An outline would be cut off by the mask. */
+  &:focus-within {
+    outline: none;
+    box-shadow: inset 0 0 0 var(--pixel) var(--ink);
+  }
+
+  .shiki {
+    background: none !important;
+  }
+
+  /* Everything without a colour of its own */
+  [style*='#F8F8F2' i] {
+    color: var(--ink) !important;
+  }
+
+  /* Tags, keywords */
+  [style*='#F92672' i] {
+    color: light-dark(#c4001a, #ff6b81) !important;
+  }
+
+  /* Attributes, classes, functions */
+  [style*='#A6E22E' i] {
+    color: light-dark(#00640f, #5fe36b) !important;
+  }
+
+  /* Strings */
+  [style*='#E6DB74' i] {
+    color: light-dark(#8a4b00, #fcf305) !important;
+  }
+
+  /* Numbers, constants */
+  [style*='#AE81FF' i] {
+    color: light-dark(#5b1fb8, #c3a0ff) !important;
+  }
+
+  /* Properties, types */
+  [style*='#66D9EF' i] {
+    color: light-dark(#0000d4, #5ccfff) !important;
+  }
+
+  /* Parameters */
+  [style*='#FD971F' i] {
+    color: light-dark(#a33c00, #ffa04d) !important;
+  }
+
+  /* Comments */
+  [style*='#88846f' i] {
+    color: light-dark(#5e5e5e, #a6a6a6) !important;
+  }
+}

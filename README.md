@@ -26,8 +26,10 @@ Then:
 index.html              your slides
 assets/fonts/           a place for your type
 assets/images/          a place for your images
+assets/readme-images/   screenshots for this README, not used by the deck
 assets/scripts/         jpress.js: live examples, Markdown, left/right keys, slide
 assets/styles/theme.css your styling: start here to make adjustments
+assets/styles/theme-system7.css  an alternative theme, see Styling
 assets/styles/          deck.css (mechanics) and layouts.css (slide layouts)
 assets/vendor/          local copies of Shiki and marked
 
@@ -348,6 +350,24 @@ body {
 The browser window around live results is decoration, also in `theme.css`. Remove the `main iframe` rule to get a plain frame.
 
 Keep fonts and images in the repository, so the deck keeps working offline.
+
+### System 7 theme
+
+![The same slide twice, light and dark: code windows beside a result window with a striped title bar, on a dithered desktop](assets/readme-images/system7-light-dark.png)
+
+`theme-system7.css` dresses the deck as a Macintosh from 1991: a dithered desktop, one-bit windows and a striped title bar on every result. Link it in place of `theme.css`:
+
+```html
+<link rel="stylesheet" href="assets/styles/theme-system7.css" />
+```
+
+It has a light and a dark variant, which follow your device. To choose one, set it on the root element:
+
+```html
+<html lang="en" style="color-scheme: dark">
+```
+
+It uses Geneva and Monaco, which come with macOS, and falls back to similar fonts elsewhere. Its code colours replace those of Monokai one by one, so adjust them if you change the Shiki theme.
 
 ## Save as PDF
 
